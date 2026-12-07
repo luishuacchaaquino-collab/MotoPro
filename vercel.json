@@ -3,5 +3,78 @@
   "framework": null,
   "buildCommand": "node lib/build-frontend.js",
   "outputDirectory": "motopro-dist",
-  "rewrites": [{ "source": "/login", "destination": "/login.html" }]
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/api/roles",
+      "destination": "/api/operaciones?motoproPath=roles"
+    },
+    {
+      "source": "/api/tipos-movimiento",
+      "destination": "/api/operaciones?motoproPath=tipos-movimiento"
+    },
+    {
+      "source": "/api/metodos-pago",
+      "destination": "/api/operaciones?motoproPath=metodos-pago"
+    },
+    {
+      "source": "/api/dashboard",
+      "destination": "/api/operaciones?motoproPath=dashboard"
+    },
+    {
+      "source": "/api/dashboard/:rest*",
+      "destination": "/api/operaciones?motoproPath=dashboard/:rest*"
+    },
+    {
+      "source": "/api/clientes",
+      "destination": "/api/operaciones?motoproPath=clientes"
+    },
+    {
+      "source": "/api/clientes/:rest*",
+      "destination": "/api/operaciones?motoproPath=clientes/:rest*"
+    },
+    {
+      "source": "/api/consumibles",
+      "destination": "/api/operaciones?motoproPath=consumibles"
+    },
+    {
+      "source": "/api/consumibles/:rest*",
+      "destination": "/api/operaciones?motoproPath=consumibles/:rest*"
+    },
+    {
+      "source": "/api/servicios",
+      "destination": "/api/operaciones?motoproPath=servicios"
+    },
+    {
+      "source": "/api/servicios/:rest*",
+      "destination": "/api/operaciones?motoproPath=servicios/:rest*"
+    },
+    {
+      "source": "/api/empleados",
+      "destination": "/api/operaciones?motoproPath=empleados"
+    },
+    {
+      "source": "/api/empleados/:rest*",
+      "destination": "/api/operaciones?motoproPath=empleados/:rest*"
+    },
+    {
+      "source": "/api/cajas",
+      "destination": "/api/operaciones?motoproPath=cajas"
+    },
+    {
+      "source": "/api/cajas/:rest*",
+      "destination": "/api/operaciones?motoproPath=cajas/:rest*"
+    },
+    {
+      "source": "/api/movimientos",
+      "destination": "/api/operaciones?motoproPath=movimientos"
+    },
+    {
+      "source": "/api/movimientos/:rest*",
+      "destination": "/api/operaciones?motoproPath=movimientos/:rest*"
+    }
+  ]
 }
