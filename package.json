@@ -1,0 +1,25 @@
+{
+  "name": "motopro-enterprise",
+  "version": "1.0.0",
+  "description": "MotoPro Enterprise - Sistema Integral de Gestión de Taller de Motos, Órdenes y Control de Caja",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "taller-motos",
+    "gestion-caja",
+    "sql-server",
+    "nodejs",
+    "vercel"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "mssql": "^12.2.0",
+    "pg": "^8.23.1"
+  }
+}

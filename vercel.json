@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node lib/build-frontend.js",
+  "outputDirectory": "motopro-dist",
+  "rewrites": [{ "source": "/login", "destination": "/login.html" }]
+}
