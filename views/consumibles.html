@@ -1,0 +1,59 @@
+<!-- ======================================================== -->
+<!-- INTERFAZ: STOCK & REPUESTOS (views/consumibles.html) -->
+<!-- ======================================================== -->
+<div class="space-y-6 animate-fade-in">
+
+  <!-- Action Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-600/20 text-amber-400 border border-amber-500/30 uppercase tracking-wider">INVENTARIO & ALMACÉN</span>
+        <span class="text-xs text-slate-400">Tabla Consumibles (SQL Server)</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-1 font-display">Control de Stock de Repuestos e Insumos</h2>
+      <p class="text-xs sm:text-sm text-slate-400">Monitoreo en tiempo real de costos, precios al público y niveles de existencias.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button onclick="ModalsModule.abrirModalConsumible()" class="btn-primary-glow bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-lg flex items-center gap-2 shadow-lg shadow-amber-600/25 transition active:scale-95">
+        <i class="fa-solid fa-plus"></i>
+        <span>Nuevo Repuesto / Insumo</span>
+      </button>
+      <button onclick="ConsumiblesModule.loadStock()" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition" title="Refrescar lista">
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerta de Stock Bajo Banner -->
+  <div id="stockAlertBanner" class="hidden p-4 rounded-xl bg-red-950/40 border border-red-800/60 flex items-center justify-between gap-3 text-red-300 text-xs sm:text-sm">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-triangle-exclamation text-red-400 text-lg"></i>
+      <span>Se detectaron <strong>repuestos con stock crítico (&le; 5 unidades)</strong>. Reabastezca para evitar quiebres de servicio.</span>
+    </div>
+  </div>
+
+  <!-- Tabla de Inventario -->
+  <div class="glass-panel rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-slate-900/90 text-slate-400 uppercase text-[11px] font-bold tracking-wider border-b border-slate-800">
+          <tr>
+            <th class="py-3 px-4">Código / ID</th>
+            <th class="py-3 px-4">Descripción del Repuesto / Insumo</th>
+            <th class="py-3 px-4 text-right">Costo Compra</th>
+            <th class="py-3 px-4 text-right">Precio Venta</th>
+            <th class="py-3 px-4 text-right">Margen Bruto</th>
+            <th class="py-3 px-4 text-center">Stock Actual</th>
+            <th class="py-3 px-4 text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaStockBody" class="divide-y divide-slate-800/60 font-sans text-slate-200">
+          <tr>
+            <td colspan="7" class="text-center py-8 text-slate-500">Cargando inventario desde SQL Server...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

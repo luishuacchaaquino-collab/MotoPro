@@ -1,0 +1,58 @@
+<!-- ======================================================== -->
+<!-- INTERFAZ: CLIENTES & VEHÍCULOS (views/clientes.html) -->
+<!-- ======================================================== -->
+<div class="space-y-6 animate-fade-in">
+
+  <!-- Action Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-cyan-600/20 text-cyan-400 border border-cyan-500/30 uppercase tracking-wider">CARTERA & FLOTA</span>
+        <span class="text-xs text-slate-400">Tabla Cliente (SQL Server)</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-1 font-display">Directorio de Clientes & Placas de Motos</h2>
+      <p class="text-xs sm:text-sm text-slate-400">Padrón de conductores y vehículos registrados en el taller con conteo de visitas.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button onclick="ModalsModule.abrirModalCliente()" class="btn-primary-glow bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-lg flex items-center gap-2 shadow-lg shadow-cyan-600/25 transition active:scale-95">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Nuevo Cliente</span>
+      </button>
+      <button onclick="ClientesModule.loadClientes()" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition" title="Refrescar lista">
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Buscador de Clientes -->
+  <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+    <div class="relative max-w-md">
+      <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+      <input type="text" id="filtroClientes" oninput="ClientesModule.filtrar()" placeholder="Filtrar por placa, nombre o DNI..." class="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+    </div>
+  </div>
+
+  <!-- Tabla de Clientes -->
+  <div class="glass-panel rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-slate-900/90 text-slate-400 uppercase text-[11px] font-bold tracking-wider border-b border-slate-800">
+          <tr>
+            <th class="py-3 px-4">Placa de Moto</th>
+            <th class="py-3 px-4">Nombre Completo</th>
+            <th class="py-3 px-4">DNI / RUC</th>
+            <th class="py-3 px-4">Teléfono / WhatsApp</th>
+            <th class="py-3 px-4 text-center">Visitas al Taller</th>
+            <th class="py-3 px-4 text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaClientesBody" class="divide-y divide-slate-800/60 font-sans text-slate-200">
+          <tr>
+            <td colspan="6" class="text-center py-8 text-slate-500">Cargando clientes desde SQL Server...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

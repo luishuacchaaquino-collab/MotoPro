@@ -1,0 +1,192 @@
+<!-- ======================================================== -->
+<!-- INTERFAZ: DASHBOARD & GANANCIA REAL (views/dashboard.html) -->
+<!-- ======================================================== -->
+<div class="space-y-6 animate-fade-in">
+
+  <!-- Header Banner -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-slate-900 to-orange-950/30 p-5 rounded-2xl border border-slate-800 shadow-xl">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-orange-600/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider">MÓDULO FINANCIERO</span>
+        <span class="text-xs text-slate-400 flex items-center gap-1">
+          <i class="fa-solid fa-database text-emerald-400 text-[10px]"></i> Datos en vivo de SQL Server (PRACTICASO2)
+        </span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-1 font-display">Cálculo de Ganancia Líquida & Rendimiento</h2>
+      <p class="text-xs sm:text-sm text-slate-400">Ingresos facturados menos costo real de repuestos utilizados y egresos operativos.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-xs bg-slate-950/80 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-800 font-mono flex items-center gap-2">
+        <i class="fa-regular fa-calendar-check text-orange-400"></i> <span id="currentDateStr">Hoy</span>
+      </span>
+      <button onclick="DashboardModule.loadStats()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition" title="Refrescar métricas">
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Barra de Filtros de Período para Métricas Financieras -->
+  <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+        <i class="fa-solid fa-filter text-orange-400"></i> Período de Análisis:
+      </span>
+      <select id="dashFiltroPeriodo" onchange="DashboardModule.onPeriodoChange()" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-orange-500 font-semibold">
+        <option value="todos">🌐 Todo el Historial</option>
+        <option value="hoy">📅 Hoy</option>
+        <option value="esta_semana">📆 Esta Semana</option>
+        <option value="este_mes">🗓️ Este Mes</option>
+        <option value="mes_pasado">🗓️ Mes Anterior</option>
+        <option value="lapso">⏳ Lapso Personalizado</option>
+      </select>
+    </div>
+
+    <!-- Contenedor Lapso Personalizado -->
+    <div id="dashContenedorLapso" class="hidden flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1.5 text-xs text-slate-400">
+        <span>Desde:</span>
+        <input type="date" id="dashFechaDesde" onchange="DashboardModule.aplicarFiltroLapso()" class="px-2.5 py-1 bg-slate-950 border border-emerald-700/60 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-400 font-mono">
+      </div>
+      <div class="flex items-center gap-1.5 text-xs text-slate-400">
+        <span>Hasta:</span>
+        <input type="date" id="dashFechaHasta" onchange="DashboardModule.aplicarFiltroLapso()" class="px-2.5 py-1 bg-slate-950 border border-emerald-700/60 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-400 font-mono">
+      </div>
+      <button onclick="DashboardModule.aplicarFiltroLapso()" class="px-3 py-1 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-xs font-bold transition">
+        Filtrar
+      </button>
+    </div>
+
+    <div class="text-xs text-slate-400 font-mono flex items-center gap-1">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="dashPeriodoActivoLabel">Analizando: Todo el Historial</span>
+    </div>
+  </div>
+
+  <!-- 4 Tarjetas de Métricas Clave (KPIs reales calculados por SQL Server) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- 1. Ingresos Facturados -->
+    <div class="glass-card p-5 rounded-xl border border-slate-800">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ingresos Facturados</span>
+        <div class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
+          <i class="fa-solid fa-arrow-trend-up"></i>
+        </div>
+      </div>
+      <p id="kpiIngresosBrutos" class="text-2xl sm:text-3xl font-black text-white mt-2 font-mono">S/ 0.00</p>
+      <p class="text-xs text-slate-400 mt-1 flex items-center gap-1.5" id="kpiTotalOps">
+        <i class="fa-solid fa-receipt text-blue-400"></i> <span id="kpiOpsCount">0 operaciones</span>
+      </p>
+    </div>
+
+    <!-- 2. Costo Insumos Repuestos -->
+    <div class="glass-card p-5 rounded-xl border border-slate-800">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Costo Insumos (Compra)</span>
+        <div class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </div>
+      </div>
+      <p id="kpiCostoConsumibles" class="text-2xl sm:text-3xl font-black text-slate-200 mt-2 font-mono">S/ 0.00</p>
+      <p class="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
+        <i class="fa-solid fa-tag text-amber-400"></i> Inversión base en repuestos usados
+      </p>
+    </div>
+
+    <!-- 3. Gastos Operativos -->
+    <div class="glass-card p-5 rounded-xl border border-slate-800">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Egresos / Gastos</span>
+        <div class="w-9 h-9 rounded-lg bg-red-500/15 text-red-400 flex items-center justify-center">
+          <i class="fa-solid fa-arrow-trend-down"></i>
+        </div>
+      </div>
+      <p id="kpiEgresos" class="text-2xl sm:text-3xl font-black text-red-400 mt-2 font-mono">S/ 0.00</p>
+      <p class="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
+        <i class="fa-solid fa-bolt text-red-400"></i> Gastos operativos de taller
+      </p>
+    </div>
+
+    <!-- 4. Ganancia Líquida Real -->
+    <div class="glass-card bg-gradient-to-br from-emerald-950/60 to-slate-900 p-5 rounded-xl border border-emerald-600/40 relative overflow-hidden glow-emerald">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">Ganancia Líquida Real</span>
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+          <i class="fa-solid fa-sack-dollar text-base"></i>
+        </div>
+      </div>
+      <p id="kpiGananciaReal" class="text-2xl sm:text-3xl font-black text-emerald-300 mt-2 font-mono">S/ 0.00</p>
+      <p class="text-xs text-emerald-400/90 mt-1 font-medium">
+        Margen de ganancia: <span id="kpiRentabilidad" class="font-bold text-white">0%</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Sección de Gráficos y Distribución de Pagos -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Gráfico Financiero de Rendimiento -->
+    <div class="lg:col-span-2 glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-orange-400"></i> Rendimiento Financiero Consolidado
+          </h3>
+          <p class="text-xs text-slate-400">Comparativa directa de Ingresos vs Costos y Ganancia Líquida Real</p>
+        </div>
+      </div>
+      <div class="h-64 sm:h-72 w-full relative">
+        <canvas id="chartFinanciero"></canvas>
+      </div>
+    </div>
+
+    <!-- Gráfico de Métodos de Pago -->
+    <div class="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+      <div class="mb-4">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-wallet text-emerald-400"></i> Métodos de Pago
+        </h3>
+        <p class="text-xs text-slate-400">Distribución de ingresos por canal de cobro</p>
+      </div>
+      <div class="h-56 sm:h-64 w-full relative flex items-center justify-center">
+        <canvas id="chartMetodosPago"></canvas>
+      </div>
+      <div id="metodosPagoLegend" class="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-300"></div>
+    </div>
+  </div>
+
+  <!-- Resumen de Estado del Sistema y Accesos Rápidos -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-orange-600/20 text-orange-400 flex items-center justify-center text-xl border border-orange-500/30">
+        <i class="fa-solid fa-motorcycle"></i>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 font-semibold uppercase">Vehículos / Clientes</p>
+        <p id="dashClientesCount" class="text-xl font-bold text-white font-mono">0</p>
+        <a href="#clientes" class="text-xs text-orange-400 hover:text-orange-300 font-medium">Ver directorio &rarr;</a>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center text-xl border border-amber-500/30">
+        <i class="fa-solid fa-boxes-stacked"></i>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 font-semibold uppercase">Repuestos en Catálogo</p>
+        <p id="dashRepuestosCount" class="text-xl font-bold text-white font-mono">0</p>
+        <a href="#consumibles" class="text-xs text-amber-400 hover:text-amber-300 font-medium">Revisar stock &rarr;</a>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center text-xl border border-purple-500/30">
+        <i class="fa-solid fa-wrench"></i>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 font-semibold uppercase">Servicios Activos</p>
+        <p id="dashServiciosCount" class="text-xl font-bold text-white font-mono">0</p>
+        <a href="#servicios" class="text-xs text-purple-400 hover:text-purple-300 font-medium">Gestionar tarifas &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+</div>

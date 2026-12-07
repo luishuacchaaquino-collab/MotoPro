@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión - MotoPro Enterprise</title>
+  
+  <!-- Redirección automática si ya existe sesión activa -->
+  <script>
+    try {
+      if (localStorage.getItem('motopro_auth_user')) {
+        window.location.replace('/index.html#dashboard');
+      }
+    } catch (_) {}
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS Design System -->
+  <link rel="stylesheet" href="css/styles.css?v=3">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 selection:bg-orange-500 selection:text-white antialiased overflow-y-auto">
+
+  <!-- Luces decorativas difuminadas de fondo -->
+  <div class="fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-orange-600/15 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed bottom-10 right-10 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed top-10 left-10 w-72 h-72 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- Contenedor Principal de la Tarjeta de Login -->
+  <div class="relative w-full max-w-md my-auto z-10 animate-scale-in">
+    <div class="glass-card rounded-3xl border border-slate-800/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl bg-slate-900/95">
+      
+      <!-- Logotipo y Nombre Corporativo -->
+      <div class="text-center mb-6">
+        <div class="inline-flex h-16 w-16 rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 items-center justify-center text-white shadow-xl shadow-orange-600/30 mb-4 ring-4 ring-orange-500/20">
+          <i class="fa-solid fa-motorcycle text-3xl"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight font-display">
+          Moto<span class="text-orange-500">Pro</span> Enterprise
+        </h1>
+        <p class="text-xs text-slate-400 mt-1 font-medium">Sistema de Gestión de Taller, Órdenes & Caja</p>
+      </div>
+
+      <!-- Mensaje de Bienvenida -->
+      <div class="mb-5 p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-center">
+        <p class="text-xs text-slate-300 font-medium">
+          <i class="fa-solid fa-lock text-orange-400 mr-1.5"></i>
+          Ingresa tus credenciales para acceder al sistema
+        </p>
+      </div>
+
+      <!-- Alerta de Error Dinámica -->
+      <div id="loginError" class="hidden mb-4 p-3.5 rounded-xl bg-red-950/70 border border-red-700/70 text-red-200 text-xs flex items-start gap-3 animate-shake">
+        <i class="fa-solid fa-circle-exclamation text-base text-red-400 shrink-0 mt-0.5"></i>
+        <span id="loginErrorMsg" class="flex-1 font-medium leading-relaxed">Usuario o contraseña incorrectos.</span>
+      </div>
+
+      <!-- Formulario de Inicio de Sesión -->
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginUsername" class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <i class="fa-solid fa-user text-orange-400 mr-1"></i> Usuario
+          </label>
+          <div class="relative">
+            <input 
+              type="text" 
+              id="loginUsername" 
+              required 
+              autocomplete="username" 
+              placeholder="Ingresa tu usuario" 
+              class="w-full pl-10 pr-3.5 py-2.5 bg-slate-950/90 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition"
+              autofocus
+            >
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <i class="fa-solid fa-lock text-orange-400 mr-1"></i> Contraseña
+          </label>
+          <div class="relative">
+            <input 
+              type="password" 
+              id="loginPassword" 
+              required 
+              autocomplete="current-password" 
+              placeholder="••••••••" 
+              class="w-full pl-10 pr-10 py-2.5 bg-slate-950/90 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition"
+            >
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+              <i class="fa-solid fa-key"></i>
+            </div>
+            <button 
+              type="button" 
+              onclick="togglePasswordVisibility()" 
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 transition"
+              title="Mostrar / Ocultar contraseña"
+              tabindex="-1"
+            >
+              <i id="loginEyeIcon" class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Botón de Envío -->
+        <button 
+          type="submit" 
+          id="btnLoginSubmit" 
+          class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white shadow-lg shadow-orange-600/30 transition transform active:scale-98 flex items-center justify-center gap-2 mt-2"
+        >
+          <span>Iniciar Sesión</span>
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        </button>
+      </form>
+
+      <!-- Pie de Seguridad -->
+      <div class="mt-5 pt-4 border-t border-slate-800/80 text-center">
+        <p class="text-[11px] text-slate-500">
+          <i class="fa-solid fa-shield-halved mr-1 text-slate-400"></i>
+          Acceso seguro y protegido al sistema
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Lógica de Autenticación y Redirección -->
+  <script>
+    const form = document.getElementById('loginForm');
+    const userInput = document.getElementById('loginUsername');
+    const passInput = document.getElementById('loginPassword');
+    const btnSubmit = document.getElementById('btnLoginSubmit');
+    const errorEl = document.getElementById('loginError');
+    const errorMsgEl = document.getElementById('loginErrorMsg');
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const username = (userInput.value || '').trim();
+      const password = (passInput.value || '').trim();
+
+      if (!username || !password) {
+        mostrarError('Por favor ingrese su usuario y contraseña.');
+        return;
+      }
+
+      // Estado de carga visual
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Iniciando sesión...';
+      errorEl.classList.add('hidden');
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            nombre_usuario: username,
+            contrasena: password
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.user) {
+          throw new Error(data.error || 'Usuario o contraseña incorrectos.');
+        }
+
+        // 1. Guardar datos de sesión activa en localStorage
+        localStorage.setItem('motopro_auth_user', JSON.stringify(data.user));
+
+        // 2. Redirección inmediata a la ventana principal (index.html#dashboard)
+        window.location.replace('/index.html#dashboard');
+
+      } catch (err) {
+        console.error('Error al iniciar sesión:', err);
+        mostrarError(err.message || 'Usuario o contraseña incorrectos.');
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<span>Iniciar Sesión</span><i class="fa-solid fa-arrow-right-to-bracket ml-2"></i>';
+      }
+    });
+
+    function mostrarError(mensaje) {
+      errorMsgEl.textContent = mensaje;
+      errorEl.classList.remove('hidden');
+      errorEl.classList.remove('animate-shake');
+      void errorEl.offsetWidth;
+      errorEl.classList.add('animate-shake');
+    }
+
+    function togglePasswordVisibility() {
+      const eyeIcon = document.getElementById('loginEyeIcon');
+      if (passInput && eyeIcon) {
+        if (passInput.type === 'password') {
+          passInput.type = 'text';
+          eyeIcon.classList.remove('fa-eye');
+          eyeIcon.classList.add('fa-eye-slash');
+        } else {
+          passInput.type = 'password';
+          eyeIcon.classList.remove('fa-eye-slash');
+          eyeIcon.classList.add('fa-eye');
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>
+

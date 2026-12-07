@@ -1,0 +1,116 @@
+<!-- ======================================================== -->
+<!-- INTERFAZ: MONITOR SQL SERVER (views/sqlserver.html) -->
+<!-- ======================================================== -->
+<div class="space-y-6 animate-fade-in">
+
+  <!-- Action Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">MICROSOFT SQL SERVER</span>
+        <span id="sqlHeaderInstance" class="text-xs text-slate-400">Esquema Relacional</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-1 font-display">Integración & Esquema de Base de Datos</h2>
+      <p class="text-xs sm:text-sm text-slate-400">Verificación del modelo relacional físico de 12 tablas, integridad referencial y exportación DDL.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button onclick="SqlServerModule.reseedDatabase()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold border border-emerald-500/40 transition flex items-center gap-2 active:scale-95 shadow-lg shadow-emerald-600/20">
+        <i class="fa-solid fa-cloud-arrow-down"></i>
+        <span>Reinicializar Datos Reales</span>
+      </button>
+      <button onclick="SqlServerModule.checkStatus()" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition" title="Verificar conexión">
+        <i class="fa-solid fa-plug"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Estado de Conexión en Vivo -->
+  <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+    <div class="flex items-center gap-3">
+      <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+      <div>
+        <p id="sqlConnectionTitle" class="text-white font-bold">Conexión Bridge Activa</p>
+        <p id="sqlConnectionDetails" class="text-slate-400 text-xs font-mono">Consultando estado de conexión...</p>
+      </div>
+    </div>
+    <span class="px-2.5 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 text-xs font-mono">
+      12 TABLAS RELACIONALES
+    </span>
+  </div>
+
+  <!-- Listado Visual de las 12 Tablas -->
+  <div class="glass-panel p-5 rounded-2xl border border-slate-800">
+    <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+      <i class="fa-solid fa-table-cells text-orange-400"></i> Arquitectura Relacional (12 Tablas Verificadas)
+    </h3>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs font-mono">
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">1. Rol</span>
+        <span class="text-[10px] text-slate-500">Catálogo</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">2. Empleado</span>
+        <span class="text-[10px] text-slate-500">FK Rol</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">3. Usuario</span>
+        <span class="text-[10px] text-slate-500">FK Empleado</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">4. TipoMovimiento</span>
+        <span class="text-[10px] text-slate-500">Catálogo</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">5. MetodoPago</span>
+        <span class="text-[10px] text-slate-500">Catálogo</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">6. Cliente</span>
+        <span class="text-[10px] text-slate-500">Maestro Placas</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">7. Consumibles</span>
+        <span class="text-[10px] text-slate-500">Repuestos/Stock</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">8. Servicios</span>
+        <span class="text-[10px] text-slate-500">Mano de Obra</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">9. CajaSesion</span>
+        <span class="text-[10px] text-slate-500">Apertura/Cierre</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">10. Movimiento</span>
+        <span class="text-[10px] text-slate-500">Transacción Base</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">11. Detalle_Servicio</span>
+        <span class="text-[10px] text-slate-500">FK Mov + Serv</span>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+        <span class="text-orange-300 font-bold">12. Detalle_Consumible</span>
+        <span class="text-[10px] text-slate-500">FK Mov + Cons</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visor de Script T-SQL DDL -->
+  <div class="glass-panel p-5 rounded-2xl border border-slate-800">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-code text-cyan-400"></i> Script T-SQL DDL Oficial
+        </h3>
+        <p class="text-xs text-slate-400">Generador de tablas, claves foráneas e índices para SQL Server Management Studio</p>
+      </div>
+      <button onclick="SqlServerModule.copiarScript()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+        <i class="fa-regular fa-copy"></i> Copiar T-SQL
+      </button>
+    </div>
+    <div class="relative">
+      <pre id="sqlScriptDisplay" class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 max-h-96 overflow-y-auto border border-slate-800 leading-relaxed"></pre>
+    </div>
+  </div>
+
+</div>

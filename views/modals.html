@@ -1,0 +1,384 @@
+<!-- ======================================================== -->
+<!-- MODALES DEL SISTEMA MOTOPRO ENTERPRISE (views/modals.html) -->
+<!-- ======================================================== -->
+
+<!-- 1. MODAL: NUEVA ORDEN / VENTA DE TALLER -->
+<div id="modalNuevaOrden" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto animate-scale-in">
+    <!-- Header Modal -->
+    <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-orange-600/20 text-orange-400 flex items-center justify-center text-lg border border-orange-500/30">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-white">Registrar Orden de Trabajo / Venta</h3>
+          <p class="text-xs text-slate-400">Guarda directamente en tablas Movimiento y Detalle en SQL Server</p>
+        </div>
+      </div>
+      <button onclick="ModalsModule.cerrarModal('modalNuevaOrden')" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Formulario Modal -->
+    <form id="formNuevaOrden" onsubmit="ModalsModule.guardarOrden(event)" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+      <!-- Datos Principales -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Cliente & Placa (*)</label>
+          <select id="ordenIdCliente" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-orange-500">
+            <option value="">Seleccione Cliente...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Mecánico Responsable (*)</label>
+          <select id="ordenIdUsuario" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-orange-500">
+            <option value="">Seleccione Mecánico...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Método de Pago (*)</label>
+          <select id="ordenIdMetodoPago" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-orange-500">
+            <option value="1">Efectivo</option>
+            <option value="2">Yape</option>
+            <option value="3">Plin</option>
+            <option value="4">Transferencia Bancaria</option>
+            <option value="5">Tarjeta Débito/Crédito</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Categoría (*)</label>
+          <input type="text" id="ordenCategoria" required placeholder="Ej. Mantenimiento Preventivo, Frenos, Venta Mostrador..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Descripción de la Actividad (*)</label>
+          <input type="text" id="ordenDescripcion" required placeholder="Detalle técnico de los trabajos realizados..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
+        </div>
+      </div>
+
+      <!-- SECCIÓN A: SERVICIOS DE MANO DE OBRA -->
+      <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-purple-400 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-wrench"></i> Mano de Obra / Servicios Aplicados
+          </span>
+          <button type="button" onclick="ModalsModule.agregarFilaServicio()" class="text-xs px-2.5 py-1 rounded bg-purple-900/60 hover:bg-purple-800 text-purple-200 border border-purple-700 font-semibold transition flex items-center gap-1">
+            <i class="fa-solid fa-plus text-[10px]"></i> Agregar Servicio
+          </button>
+        </div>
+        <div id="contenedorServiciosOrden" class="space-y-2">
+          <!-- Filas dinámicas -->
+        </div>
+      </div>
+
+      <!-- SECCIÓN B: REPUESTOS Y CONSUMIBLES -->
+      <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked"></i> Repuestos e Insumos Utilizados (Descuenta Stock)
+          </span>
+          <button type="button" onclick="ModalsModule.agregarFilaConsumible()" class="text-xs px-2.5 py-1 rounded bg-amber-900/60 hover:bg-amber-800 text-amber-200 border border-amber-700 font-semibold transition flex items-center gap-1">
+            <i class="fa-solid fa-plus text-[10px]"></i> Agregar Repuesto
+          </button>
+        </div>
+        <div id="contenedorConsumiblesOrden" class="space-y-2">
+          <!-- Filas dinámicas -->
+        </div>
+      </div>
+
+      <!-- RESUMEN FINANCIERO EN VIVO DE LA ORDEN -->
+      <div class="p-4 rounded-xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950/40 border border-emerald-600/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Cálculo de Ganancia Líquida en Tiempo Real</span>
+          <p class="text-xs text-slate-400">Total a Cobrar al Cliente menos Costo de Insumos Adquiridos</p>
+        </div>
+        <div class="flex items-center gap-6 font-mono text-right">
+          <div>
+            <span class="block text-[11px] text-slate-400">Total Venta:</span>
+            <span id="ordenTotalVenta" class="text-lg font-bold text-white">S/ 0.00</span>
+          </div>
+          <div>
+            <span class="block text-[11px] text-slate-400">Costo Base:</span>
+            <span id="ordenTotalCosto" class="text-lg font-bold text-amber-400">S/ 0.00</span>
+          </div>
+          <div class="border-l border-slate-700 pl-4">
+            <span class="block text-[11px] text-emerald-400 font-bold">Ganancia Líquida:</span>
+            <span id="ordenTotalGanancia" class="text-xl font-black text-emerald-300">S/ 0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Botones -->
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+        <button type="button" onclick="ModalsModule.cerrarModal('modalNuevaOrden')" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold transition">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-primary-glow px-6 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-orange-600/30 transition flex items-center gap-2">
+          <i class="fa-solid fa-check"></i>
+          <span>Confirmar y Guardar en SQL Server</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 2. MODAL: ARQUEO Y CIERRE DE CAJA -->
+<div id="modalArqueoCaja" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto animate-scale-in">
+    <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+      <h3 class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-calculator text-red-400"></i> Arqueo y Cierre de Turno
+      </h3>
+      <button onclick="ModalsModule.cerrarModal('modalArqueoCaja')" class="text-slate-400 hover:text-white p-2 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <form id="formCierreCaja" onsubmit="ModalsModule.guardarCierreCaja(event)" class="p-6 space-y-4">
+      <input type="hidden" id="cierreIdCaja">
+      <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Fondo Inicial:</span>
+          <span id="cierreMontoInicial" class="text-white font-mono font-bold">S/ 0.00</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Monto Esperado en Gaveta:</span>
+          <span id="cierreMontoEsperado" class="text-orange-400 font-mono font-bold text-sm">S/ 0.00</span>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Monto Real Contado en Gaveta (S/) (*)</label>
+        <input type="number" step="0.50" id="cierreMontoReal" oninput="ModalsModule.calcularDiferenciaArqueo()" required placeholder="0.00" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-lg font-mono font-bold text-white focus:outline-none focus:border-red-500">
+      </div>
+      <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+        <span class="text-slate-400 font-semibold">Diferencia de Arqueo:</span>
+        <span id="cierreDiferencia" class="font-mono font-bold text-base text-white">S/ 0.00</span>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Observaciones del Cierre</label>
+        <textarea id="cierreObservaciones" rows="2" placeholder="Notas sobre faltantes o sobrantes..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500"></textarea>
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="ModalsModule.cerrarModal('modalArqueoCaja')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-5 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold">Confirmar Cierre de Turno</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 3. MODAL: APERTURA DE CAJA -->
+<div id="modalAperturaCaja" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto animate-scale-in">
+    <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+      <h3 class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-lock-open text-emerald-400"></i> Aperturar Nueva Sesión de Caja
+      </h3>
+      <button onclick="ModalsModule.cerrarModal('modalAperturaCaja')" class="text-slate-400 hover:text-white p-2 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <form id="formAperturaCaja" onsubmit="ModalsModule.guardarAperturaCaja(event)" class="p-6 space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Responsable de Caja</label>
+        <input type="text" id="aperturaResponsable" placeholder="Responsable de turno" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Fondo Inicial de Apertura (S/) (*)</label>
+        <input type="number" step="1.00" id="aperturaMontoInicial" value="100.00" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-lg font-mono font-bold text-emerald-400 focus:outline-none focus:border-emerald-500">
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="ModalsModule.cerrarModal('modalAperturaCaja')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">Abrir Turno de Caja</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 4. MODAL: REGISTRO / EDICIÓN DE CLIENTE -->
+<div id="modalCliente" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto animate-scale-in">
+    <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+      <h3 id="modalClienteTitulo" class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-motorcycle text-cyan-400"></i> Registrar Cliente & Placa
+      </h3>
+      <button onclick="ModalsModule.cerrarModal('modalCliente')" class="text-slate-400 hover:text-white p-2 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <form id="formCliente" onsubmit="ModalsModule.guardarCliente(event)" class="p-6 space-y-4">
+      <input type="hidden" id="clienteId">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Placa de Moto (*)</label>
+          <input type="text" id="clientePlaca" required placeholder="Ej. 4392-1B" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm uppercase font-mono font-bold text-white focus:outline-none focus:border-cyan-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">DNI / RUC</label>
+          <input type="text" id="clienteDni" placeholder="Ej. 71829304" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-cyan-500">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nombres (*)</label>
+        <input type="text" id="clienteNombre" required placeholder="Nombres del cliente o razón social" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-cyan-500">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Apellidos</label>
+        <input type="text" id="clienteApellidos" placeholder="Apellidos completos" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-cyan-500">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Teléfono / WhatsApp</label>
+        <input type="text" id="clienteTelefono" placeholder="+51 984 512 341" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-cyan-500">
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="ModalsModule.cerrarModal('modalCliente')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-bold">Guardar en SQL Server</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 5. MODAL: REGISTRO / EDICIÓN DE CONSUMIBLE / REPUESTO -->
+<div id="modalConsumible" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto animate-scale-in">
+    <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+      <h3 id="modalConsumibleTitulo" class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-boxes-stacked text-amber-400"></i> Registrar Repuesto / Insumo
+      </h3>
+      <button onclick="ModalsModule.cerrarModal('modalConsumible')" class="text-slate-400 hover:text-white p-2 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <form id="formConsumible" onsubmit="ModalsModule.guardarConsumible(event)" class="p-6 space-y-4">
+      <input type="hidden" id="consumibleId">
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nombre / Descripción del Repuesto (*)</label>
+        <input type="text" id="consumibleNombre" required placeholder="Ej. Aceite Motul 4T 5100 15W50" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-amber-500">
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Costo Compra (S/)</label>
+          <input type="number" step="0.50" id="consumiblePrecioCompra" required placeholder="0.00" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Precio Venta (S/)</label>
+          <input type="number" step="0.50" id="consumiblePrecioVenta" required placeholder="0.00" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Stock Inicial</label>
+          <input type="number" id="consumibleStock" required placeholder="0" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500">
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="ModalsModule.cerrarModal('modalConsumible')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold">Guardar Repuesto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 6. MODAL: REGISTRO / EDICIÓN DE SERVICIO -->
+<div id="modalServicio" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto animate-scale-in">
+    <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+      <h3 id="modalServicioTitulo" class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-wrench text-purple-400"></i> Registrar Servicio de Taller
+      </h3>
+      <button onclick="ModalsModule.cerrarModal('modalServicio')" class="text-slate-400 hover:text-white p-2 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <form id="formServicio" onsubmit="ModalsModule.guardarServicio(event)" class="p-6 space-y-4">
+      <input type="hidden" id="servicioId">
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nombre del Servicio (*)</label>
+        <input type="text" id="servicioNombre" required placeholder="Ej. Afinamiento Completo y Calibración" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-purple-500">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Tarifa Sugerida de Mano de Obra (S/) (*)</label>
+        <input type="number" step="1.00" id="servicioPrecio" required placeholder="0.00" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-lg font-mono font-bold text-purple-400 focus:outline-none focus:border-purple-500">
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="ModalsModule.cerrarModal('modalServicio')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold">Guardar Servicio</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 7. MODAL: REGISTRO / EDICIÓN DE EMPLEADO Y USUARIO -->
+<div id="modalPersonal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto animate-scale-in">
+    <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+      <h3 id="modalPersonalTitulo" class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-id-badge text-pink-400"></i> Registrar Colaborador de Taller
+      </h3>
+      <button onclick="ModalsModule.cerrarModal('modalPersonal')" class="text-slate-400 hover:text-white p-2 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <form id="formPersonal" onsubmit="ModalsModule.guardarPersonal(event)" class="p-6 space-y-4">
+      <input type="hidden" id="personalId">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nombres (*)</label>
+          <input type="text" id="personalNombre" required placeholder="Nombre" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-pink-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Apellidos (*)</label>
+          <input type="text" id="personalApellidos" required placeholder="Apellidos" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-pink-500">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Rol / Cargo (*)</label>
+          <select id="personalRol" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-pink-500">
+            <option value="1">Administrador</option>
+            <option value="2" selected>Mecánico Especialista</option>
+            <option value="3">Cajero / Asesor</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Póliza de Seguro SCTR</label>
+          <input type="text" id="personalSeguro" value="Activo (SCTR Vigente)" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-pink-500">
+        </div>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+        <span class="text-xs font-bold text-slate-400 uppercase">Credenciales de Acceso</span>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Usuario</label>
+            <input type="text" id="personalUsername" placeholder="ej. mhuaman" class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-pink-500">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Contraseña</label>
+            <input type="password" id="personalPassword" placeholder="••••••••" class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-pink-500">
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="ModalsModule.cerrarModal('modalPersonal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-lg text-xs font-bold">Guardar Colaborador</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 8. MODAL: DETALLE COMPLETO DE ORDEN DE TRABAJO -->
+<div id="modalDetalleOrden" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto animate-scale-in">
+    <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+      <h3 id="detalleOrdenTitulo" class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-receipt text-orange-400"></i> Desglose Detallado de Orden
+      </h3>
+      <button onclick="ModalsModule.cerrarModal('modalDetalleOrden')" class="text-slate-400 hover:text-white p-2 rounded-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="detalleOrdenContenido" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-xs sm:text-sm">
+      <!-- Se llena dinámicamente con desglose de servicios y repuestos -->
+    </div>
+  </div>
+</div>

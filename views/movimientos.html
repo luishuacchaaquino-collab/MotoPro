@@ -1,0 +1,269 @@
+<!-- ======================================================== -->
+<!-- INTERFAZ: ÓRDENES & MOVIMIENTOS (views/movimientos.html) -->
+<!-- ======================================================== -->
+<div class="space-y-6 animate-fade-in">
+
+  <!-- Action Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-600/20 text-blue-400 border border-blue-500/30 uppercase tracking-wider">GESTIÓN DE TALLER & CONSULTAS</span>
+        <span class="text-xs text-slate-400 flex items-center gap-1">
+          <i class="fa-solid fa-database text-emerald-400 text-[10px]"></i> Tabla Movimiento (SQL Server: PRACTICASO2)
+        </span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-1 font-display">Órdenes de Trabajo & Ventas Mostrador</h2>
+      <p class="text-xs sm:text-sm text-slate-400">Consulta y auditoría de servicios realizados, repuestos vendidos, costos y ganancias por fecha.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="ModalsModule.abrirNuevaOrden()" class="btn-primary-glow bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-lg flex items-center gap-2 shadow-lg shadow-orange-600/25 transition active:scale-95">
+        <i class="fa-solid fa-plus"></i>
+        <span>Nueva Orden / Venta</span>
+      </button>
+      <button onclick="MovimientosModule.exportarCSV()" class="border border-slate-700 hover:border-slate-600 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-lg flex items-center gap-2 transition active:scale-95" title="Descargar consulta en formato Excel / CSV">
+        <i class="fa-solid fa-file-csv text-emerald-400"></i>
+        <span class="hidden sm:inline">Exportar CSV</span>
+      </button>
+      <button onclick="MovimientosModule.imprimirReporte()" class="border border-slate-700 hover:border-slate-600 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-lg flex items-center gap-2 transition active:scale-95" title="Imprimir informe de la consulta activa">
+        <i class="fa-solid fa-print text-cyan-400"></i>
+        <span class="hidden sm:inline">Imprimir</span>
+      </button>
+      <button onclick="MovimientosModule.loadMovimientos()" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition" title="Refrescar lista desde SQL Server">
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PANEL INTEGRAL DE CONSULTA & FILTROS POR FECHA -->
+  <!-- ======================================================== -->
+  <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-4">
+    
+    <!-- Fila 1: Botones Rápidos (Chips de Período) -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+        <i class="fa-regular fa-calendar-days text-orange-400"></i>
+        <span>Filtro Rápido de Período:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" id="dateFilterChips">
+        <button type="button" onclick="MovimientosModule.setPresetPeriodo('todos')" id="chip-todos" class="date-chip px-3 py-1 rounded-full text-xs font-semibold bg-orange-600/20 text-orange-400 border border-orange-500/40 hover:bg-orange-600 hover:text-white transition">
+          Todo el Historial
+        </button>
+        <button type="button" onclick="MovimientosModule.setPresetPeriodo('hoy')" id="chip-hoy" class="date-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white transition">
+          Hoy
+        </button>
+        <button type="button" onclick="MovimientosModule.setPresetPeriodo('ayer')" id="chip-ayer" class="date-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white transition">
+          Ayer
+        </button>
+        <button type="button" onclick="MovimientosModule.setPresetPeriodo('esta_semana')" id="chip-esta_semana" class="date-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white transition">
+          Esta Semana
+        </button>
+        <button type="button" onclick="MovimientosModule.setPresetPeriodo('semana_pasada')" id="chip-semana_pasada" class="date-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white transition">
+          Semana Pasada
+        </button>
+        <button type="button" onclick="MovimientosModule.setPresetPeriodo('este_mes')" id="chip-este_mes" class="date-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white transition">
+          Este Mes
+        </button>
+        <button type="button" onclick="MovimientosModule.setPresetPeriodo('mes_pasado')" id="chip-mes_pasado" class="date-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white transition">
+          Mes Pasado
+        </button>
+        <button type="button" onclick="MovimientosModule.setPresetPeriodo('lapso')" id="chip-lapso" class="date-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white transition">
+          <i class="fa-solid fa-sliders mr-1 text-[10px]"></i> Lapso Personalizado
+        </button>
+      </div>
+    </div>
+
+    <!-- Fila 2: Selectores de Fecha y Criterios Específicos -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+      
+      <!-- Selector de Modo de Período -->
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">
+          <i class="fa-solid fa-calendar-check text-orange-400 mr-1"></i> Período de Consulta
+        </label>
+        <select id="filtroMovPeriodo" onchange="MovimientosModule.onPeriodoChange()" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-orange-500 font-medium">
+          <option value="todos">🌐 Todo el Historial</option>
+          <option value="hoy">📅 Hoy (Día actual)</option>
+          <option value="ayer">📅 Ayer</option>
+          <option value="esta_semana">📆 Esta Semana (Lun - Dom)</option>
+          <option value="semana_pasada">📆 Semana Anterior</option>
+          <option value="este_mes">🗓️ Este Mes (Mensual)</option>
+          <option value="mes_pasado">🗓️ Mes Anterior</option>
+          <option value="dia_especifico">🎯 Consultar un Día Específico...</option>
+          <option value="mes_especifico">📅 Consultar un Mes Específico...</option>
+          <option value="lapso">⏳ Lapso entre Días (Desde - Hasta)...</option>
+        </select>
+      </div>
+
+      <!-- Contenedor Dinámico: Día Específico (Se muestra cuando se elige 'dia_especifico') -->
+      <div id="filtroContenedorDia" class="hidden">
+        <label class="block text-xs font-bold text-cyan-400 mb-1">
+          <i class="fa-regular fa-calendar text-cyan-400 mr-1"></i> Seleccionar Día
+        </label>
+        <input type="date" id="filtroFechaDia" onchange="MovimientosModule.filtrarTabla()" class="w-full px-3 py-2 bg-slate-950 border border-cyan-700/60 rounded-lg text-xs text-white focus:outline-none focus:border-cyan-400 font-mono">
+      </div>
+
+      <!-- Contenedor Dinámico: Mes Específico (Se muestra cuando se elige 'mes_especifico') -->
+      <div id="filtroContenedorMes" class="hidden">
+        <label class="block text-xs font-bold text-purple-400 mb-1">
+          <i class="fa-regular fa-calendar-days text-purple-400 mr-1"></i> Seleccionar Mes & Año
+        </label>
+        <input type="month" id="filtroFechaMes" onchange="MovimientosModule.filtrarTabla()" class="w-full px-3 py-2 bg-slate-950 border border-purple-700/60 rounded-lg text-xs text-white focus:outline-none focus:border-purple-400 font-mono">
+      </div>
+
+      <!-- Contenedores Dinámicos: Lapso de Fechas (Desde y Hasta) -->
+      <div id="filtroContenedorDesde" class="hidden">
+        <label class="block text-xs font-bold text-emerald-400 mb-1">
+          <i class="fa-solid fa-arrow-right-from-bracket text-emerald-400 mr-1"></i> Fecha Desde (Inicio)
+        </label>
+        <input type="date" id="filtroFechaDesde" onchange="MovimientosModule.filtrarTabla()" class="w-full px-3 py-2 bg-slate-950 border border-emerald-700/60 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-400 font-mono">
+      </div>
+
+      <div id="filtroContenedorHasta" class="hidden">
+        <label class="block text-xs font-bold text-emerald-400 mb-1">
+          <i class="fa-solid fa-arrow-right-to-bracket text-emerald-400 mr-1"></i> Fecha Hasta (Fin)
+        </label>
+        <input type="date" id="filtroFechaHasta" onchange="MovimientosModule.filtrarTabla()" class="w-full px-3 py-2 bg-slate-950 border border-emerald-700/60 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-400 font-mono">
+      </div>
+
+      <!-- Búsqueda por Texto (Placa, Cliente, Actividad) -->
+      <div id="filtroContenedorBusqueda">
+        <label class="block text-xs font-bold text-slate-400 mb-1">
+          <i class="fa-solid fa-search text-slate-400 mr-1"></i> Placa, Cliente o Actividad
+        </label>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+          <input type="text" id="filtroMovBusqueda" oninput="MovimientosModule.filtrarTabla()" placeholder="Ej. 4392-1B, Marcos, Aceite..." class="w-full pl-8 pr-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
+        </div>
+      </div>
+
+      <!-- Tipo de Movimiento -->
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">Tipo de Movimiento</label>
+        <select id="filtroMovTipo" onchange="MovimientosModule.filtrarTabla()" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-orange-500">
+          <option value="">Todos los tipos</option>
+          <option value="Ingreso">Ingresos (Servicio/Venta)</option>
+          <option value="Egreso">Egresos / Gastos Operativos</option>
+        </select>
+      </div>
+
+      <!-- Método de Pago -->
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">Método de Pago</label>
+        <div class="flex items-center gap-2">
+          <select id="filtroMovMetodo" onchange="MovimientosModule.filtrarTabla()" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-orange-500">
+            <option value="">Todos los métodos</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Yape">Yape</option>
+            <option value="Plin">Plin</option>
+            <option value="Transferencia">Transferencia Bancaria</option>
+            <option value="Tarjeta">Tarjeta Débito/Crédito</option>
+          </select>
+          <button type="button" onclick="MovimientosModule.limpiarFiltros()" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-medium transition whitespace-nowrap" title="Limpiar todos los filtros">
+            <i class="fa-solid fa-filter-circle-xmark mr-1 text-orange-400"></i> Limpiar
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- BARRA RESUMEN DE LA CONSULTA (BALANCE EN TIEMPO REAL) -->
+  <!-- ======================================================== -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    <!-- Período Activo -->
+    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+        <i class="fa-solid fa-clock text-orange-400"></i> Período
+      </span>
+      <p id="resumenPeriodoLabel" class="text-xs font-bold text-white truncate mt-1">Todo el Historial</p>
+      <span class="text-[10px] text-slate-400">Filtro aplicado</span>
+    </div>
+
+    <!-- Total Órdenes -->
+    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+        <i class="fa-solid fa-list-check text-blue-400"></i> Consultas
+      </span>
+      <p id="resumenTotalOps" class="text-base font-black text-white font-mono mt-1">0 órdenes</p>
+      <span class="text-[10px] text-slate-400">Registros encontrados</span>
+    </div>
+
+    <!-- Total Facturado -->
+    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+        <i class="fa-solid fa-arrow-trend-up text-emerald-400"></i> Facturación
+      </span>
+      <p id="resumenTotalFacturado" class="text-base font-black text-emerald-400 font-mono mt-1">S/ 0.00</p>
+      <span class="text-[10px] text-slate-400">Ingresos brutos</span>
+    </div>
+
+    <!-- Costo Repuestos -->
+    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+        <i class="fa-solid fa-cart-shopping text-amber-400"></i> Costo Insumos
+      </span>
+      <p id="resumenTotalCosto" class="text-base font-black text-amber-300 font-mono mt-1">S/ 0.00</p>
+      <span class="text-[10px] text-slate-400">Compra de repuestos</span>
+    </div>
+
+    <!-- Gastos Operativos -->
+    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+        <i class="fa-solid fa-arrow-trend-down text-red-400"></i> Egresos
+      </span>
+      <p id="resumenTotalGastos" class="text-base font-black text-red-400 font-mono mt-1">S/ 0.00</p>
+      <span class="text-[10px] text-slate-400">Gastos operativos</span>
+    </div>
+
+    <!-- Ganancia Líquida -->
+    <div class="p-3.5 rounded-xl bg-gradient-to-br from-emerald-950/80 to-slate-900 border border-emerald-600/50 flex flex-col justify-between glow-emerald">
+      <span class="text-[10px] font-black text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+        <i class="fa-solid fa-sack-dollar"></i> Ganancia Real
+      </span>
+      <p id="resumenGananciaReal" class="text-base font-black text-emerald-300 font-mono mt-1">S/ 0.00</p>
+      <span class="text-[10px] text-emerald-400/90 font-medium">Margen neto del lapso</span>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- TABLA DE MOVIMIENTOS & CONSULTAS -->
+  <!-- ======================================================== -->
+  <div class="glass-panel rounded-2xl border border-slate-800 overflow-hidden shadow-xl" id="seccionImprimibleMovimientos">
+    <div class="p-4 bg-slate-900/90 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider font-display">
+          Resultados de Consulta: <span id="tablaConteoRegistros" class="text-orange-400 font-mono">0</span> registros
+        </h3>
+      </div>
+      <div class="text-xs text-slate-400 font-mono" id="filtroActivoBadge">
+        Filtro: Todo el Historial
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-slate-900/90 text-slate-400 uppercase text-[11px] font-bold tracking-wider border-b border-slate-800">
+          <tr>
+            <th class="py-3 px-4"># ID</th>
+            <th class="py-3 px-4">Fecha / Hora</th>
+            <th class="py-3 px-4">Placa & Cliente</th>
+            <th class="py-3 px-4">Categoría / Actividad</th>
+            <th class="py-3 px-4 text-center">Método Pago</th>
+            <th class="py-3 px-4 text-right">Monto Total</th>
+            <th class="py-3 px-4 text-right">Ganancia Real</th>
+            <th class="py-3 px-4 text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaMovimientosBody" class="divide-y divide-slate-800/60 font-sans text-slate-200">
+          <tr>
+            <td colspan="8" class="text-center py-8 text-slate-500">Cargando órdenes desde SQL Server...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MotoPro Enterprise - Sistema Integral de Gestión de Taller y Caja</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS Design System -->
+  <link rel="stylesheet" href="css/styles.css?v=2">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c'
+            },
+            slateDark: {
+              950: '#090d16',
+              900: '#0f172a',
+              850: '#141e33',
+              800: '#1e293b',
+              700: '#334155'
+            }
+          }
+        }
+      }
+    }
+  <script>
+    // Control de acceso: redirección inmediata si no hay usuario autenticado
+    try {
+      if (!localStorage.getItem('motopro_auth_user')) {
+        window.location.replace('/login.html');
+      }
+    } catch (_) {}
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row antialiased overflow-x-hidden selection:bg-orange-500 selection:text-white">
+
+  <!-- ======================================================== -->
+  <!-- SIDEBAR NAVEGACIÓN MODULAR -->
+  <!-- ======================================================== -->
+  <aside id="sidebar" class="w-full md:w-64 bg-slate-900 border-r border-slate-800/80 flex flex-col shrink-0 transition-all duration-300 z-30 shadow-xl">
+      <!-- Brand Logo -->
+      <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-11 w-11 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-orange-600/30">
+            <i class="fa-solid fa-motorcycle text-xl"></i>
+          </div>
+          <div>
+            <h1 class="font-black text-xl tracking-tight text-white flex items-center gap-1 font-display">
+              Moto<span class="text-orange-500">Pro</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-600/20 text-orange-400 border border-orange-500/30 uppercase tracking-widest font-mono ml-1">SQL</span>
+            </h1>
+            <p class="text-xs text-slate-400 font-medium">Gestión & Caja de Taller</p>
+          </div>
+        </div>
+        <button id="mobileMenuBtn" class="md:hidden text-slate-400 hover:text-white p-2 rounded-lg bg-slate-800" onclick="App.toggleMobileNav()">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav id="navMenu" class="hidden md:flex flex-col p-3.5 gap-1.5 flex-1 overflow-y-auto">
+        <div class="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Operaciones & Finanzas</div>
+
+        <!-- 1. Dashboard -->
+        <a href="#dashboard" id="nav-dashboard" class="nav-btn nav-btn-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center text-orange-400"></i>
+          <span>Panel & Ganancia</span>
+        </a>
+
+        <!-- 2. Caja -->
+        <a href="#caja" id="nav-caja" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+          <i class="fa-solid fa-cash-register w-5 text-center text-emerald-400"></i>
+          <span>Control de Caja</span>
+          <span id="navCajaStatusDot" class="ml-auto w-2.5 h-2.5 rounded-full bg-emerald-500 badge-pulse-green"></span>
+        </a>
+
+        <!-- 3. Movimientos & Órdenes -->
+        <a href="#movimientos" id="nav-movimientos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+          <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-blue-400"></i>
+          <span>Órdenes & Ventas</span>
+        </a>
+
+        <div class="px-3 pt-3 pb-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Catálogos & Clientes</div>
+
+        <!-- 4. Clientes & Flota -->
+        <a href="#clientes" id="nav-clientes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+          <i class="fa-solid fa-users w-5 text-center text-cyan-400"></i>
+          <span>Clientes & Placas</span>
+        </a>
+
+        <!-- 5. Repuestos & Stock -->
+        <a href="#consumibles" id="nav-consumibles" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+          <i class="fa-solid fa-boxes-stacked w-5 text-center text-amber-400"></i>
+          <span>Stock de Repuestos</span>
+          <span id="lowStockBadge" class="ml-auto text-[11px] bg-red-950 text-red-400 px-2 py-0.5 rounded-full border border-red-800 font-bold hidden">0</span>
+        </a>
+
+        <!-- 6. Servicios de Taller -->
+        <a href="#servicios" id="nav-servicios" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+          <i class="fa-solid fa-wrench w-5 text-center text-purple-400"></i>
+          <span>Catálogo Servicios</span>
+        </a>
+
+        <div class="px-3 pt-3 pb-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Sistema & Datos</div>
+
+        <!-- 7. Personal & Usuarios -->
+        <a href="#personal" id="nav-personal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+          <i class="fa-solid fa-id-badge w-5 text-center text-pink-400"></i>
+          <span>Equipo & Usuarios</span>
+        </a>
+
+        <!-- 8. Integración SQL Server -->
+        <a href="#sqlserver" id="nav-sqlserver" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+          <i class="fa-solid fa-database w-5 text-center text-emerald-400"></i>
+          <span>Esquema SQL Server</span>
+          <span class="ml-auto text-[10px] bg-emerald-950 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-800 font-mono">12 TABLAS</span>
+        </a>
+
+        <!-- Tarjeta de Usuario Activo con Botón de Salir -->
+        <div class="mt-auto pt-4 border-t border-slate-800/80">
+          <div class="p-3 bg-slate-950/70 rounded-xl border border-slate-800/90 flex items-center gap-3">
+            <div id="userAvatarInitials" class="w-9 h-9 rounded-lg bg-orange-600/20 text-orange-400 flex items-center justify-center font-bold border border-orange-500/30 text-sm shrink-0">
+              --
+            </div>
+            <div class="flex-1 min-w-0">
+              <p id="userProfileName" class="text-sm font-bold text-white truncate">Cargando...</p>
+              <p id="userProfileRole" class="text-[11px] text-orange-400 truncate">...</p>
+            </div>
+            <button onclick="App.logout()" title="Cerrar Sesión" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800/80 transition" aria-label="Cerrar Sesión">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ======================================================== -->
+    <!-- AREA PRINCIPAL: HEADER Y CONTENEDOR DE VISTAS DISTRIBUIDAS -->
+    <!-- ======================================================== -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <!-- Top Header Bar -->
+      <header class="h-16 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-4 md:px-6 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <!-- Live Cash Status Header Pill -->
+          <div id="topCajaIndicator" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/80 text-emerald-400 border border-emerald-800/80">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span>CONSULTANDO CAJA...</span>
+          </div>
+          <span class="text-xs text-slate-400 font-medium hidden lg:inline">| Base de Datos: <strong id="headerDbName" class="text-emerald-400 font-mono">Conectada</strong></span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button onclick="ModalsModule.abrirNuevaOrden()" class="btn-primary-glow bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg flex items-center gap-2 shadow-lg shadow-orange-600/25 transition active:scale-95">
+            <i class="fa-solid fa-plus"></i>
+            <span>Nueva Orden / Venta</span>
+          </button>
+          <button onclick="ModalsModule.abrirModalCierreCaja()" class="border border-slate-700 hover:border-slate-600 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg flex items-center gap-2 transition active:scale-95">
+            <i class="fa-solid fa-calculator text-red-400"></i>
+            <span class="hidden sm:inline">Arqueo de Caja</span>
+          </button>
+          <button onclick="App.logout()" title="Cerrar Sesión" class="border border-slate-700 hover:border-red-600/50 bg-slate-800/90 hover:bg-red-950/40 text-slate-300 hover:text-red-400 p-2 rounded-lg transition flex items-center gap-1.5 text-xs" aria-label="Cerrar Sesión">
+            <i class="fa-solid fa-arrow-right-from-bracket text-red-400"></i>
+            <span class="hidden xl:inline">Salir</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEWPORT DE VISTAS MODULARES DISTRIBUIDAS -->
+      <div id="view-container" class="p-4 md:p-6 flex-1 min-w-0">
+        <!-- Se inyecta dinámicamente la vista seleccionada (views/dashboard.html, views/caja.html, etc.) -->
+      </div>
+    </main>
+
+  <!-- CONTENEDOR DE MODALES -->
+  <div id="modals-root"></div>
+
+  <!-- NOTIFICACIONES TOAST FLOTANTES -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================== -->
+  <!-- SCRIPTS DISTRIBUIDOS DEL SISTEMA -->
+  <!-- ======================================================== -->
+  <script src="js/api.js?v=2"></script>
+  <script src="js/sql-generator.js?v=2"></script>
+  <script src="js/modules/dashboard.js?v=2"></script>
+  <script src="js/modules/caja.js?v=2"></script>
+  <script src="js/modules/movimientos.js?v=2"></script>
+  <script src="js/modules/clientes.js?v=2"></script>
+  <script src="js/modules/consumibles.js?v=2"></script>
+  <script src="js/modules/servicios.js?v=2"></script>
+  <script src="js/modules/personal.js?v=2"></script>
+  <script src="js/modules/sqlserver.js?v=2"></script>
+  <script src="js/modules/modals.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+
+</body>
+</html>

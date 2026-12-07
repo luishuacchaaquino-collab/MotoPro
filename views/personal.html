@@ -1,0 +1,34 @@
+<!-- ======================================================== -->
+<!-- INTERFAZ: PERSONAL & USUARIOS (views/personal.html) -->
+<!-- ======================================================== -->
+<div class="space-y-6 animate-fade-in">
+
+  <!-- Action Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-pink-600/20 text-pink-400 border border-pink-500/30 uppercase tracking-wider">TALENTO HUMANO</span>
+        <span class="text-xs text-slate-400">Tablas Empleado & Usuario (SQL Server)</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-1 font-display">Equipo de Trabajo, Mecánicos & Credenciales</h2>
+      <p class="text-xs sm:text-sm text-slate-400">Control de técnicos de taller, cobertura de seguros SCTR y cuentas de acceso al sistema.</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button onclick="ModalsModule.abrirModalPersonal()" class="btn-primary-glow bg-pink-600 hover:bg-pink-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-lg flex items-center gap-2 shadow-lg shadow-pink-600/25 transition active:scale-95">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>Nuevo Colaborador</span>
+      </button>
+      <button onclick="PersonalModule.loadPersonal()" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition" title="Refrescar lista">
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Cards de Empleados -->
+  <div id="gridPersonal" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="col-span-full text-center py-10 text-slate-500">
+      <i class="fa-solid fa-spinner fa-spin mr-2"></i> Cargando personal desde SQL Server...
+    </div>
+  </div>
+
+</div>

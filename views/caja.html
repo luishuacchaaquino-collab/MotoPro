@@ -1,0 +1,86 @@
+<!-- ======================================================== -->
+<!-- INTERFAZ: CONTROL DE CAJA & ARQUEO (views/caja.html) -->
+<!-- ======================================================== -->
+<div class="space-y-6 animate-fade-in">
+
+  <!-- Estado de Sesión Activa (Caja Actual) -->
+  <div id="cajaStatusBanner" class="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl transition-all">
+    <!-- Se llena dinámicamente vía CajaModule.renderBanner() -->
+    <div class="flex items-center justify-center p-8 text-slate-400">
+      <i class="fa-solid fa-spinner fa-spin mr-3 text-orange-500"></i> Cargando estado de caja desde SQL Server...
+    </div>
+  </div>
+
+  <!-- Métricas Rápidas de la Caja en Vivo -->
+  <div id="cajaLiveMetrics" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="glass-card p-4 rounded-xl border border-slate-800">
+      <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Fondo Inicial Apertura</span>
+      <p id="cajaFondoInicial" class="text-2xl font-black text-white mt-1 font-mono">S/ 0.00</p>
+      <span class="text-[11px] text-slate-400">Efectivo base en gaveta</span>
+    </div>
+    <div class="glass-card p-4 rounded-xl border border-slate-800">
+      <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Cobros en Efectivo (Turno)</span>
+      <p id="cajaCobrosEfectivo" class="text-2xl font-black text-emerald-400 mt-1 font-mono">S/ 0.00</p>
+      <span class="text-[11px] text-slate-400">Ingresos líquidos acumulados</span>
+    </div>
+    <div class="glass-card p-4 rounded-xl border border-slate-800">
+      <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Monto Esperado en Gaveta</span>
+      <p id="cajaMontoEsperado" class="text-2xl font-black text-orange-400 mt-1 font-mono">S/ 0.00</p>
+      <span class="text-[11px] text-slate-400">Fondo inicial + Entradas - Salidas</span>
+    </div>
+  </div>
+
+  <!-- Historial de Sesiones de Caja -->
+  <div class="glass-panel rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+    <div class="p-5 border-b border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div>
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-orange-400"></i>
+          <span>Auditoría e Historial de Cajas Registradas</span>
+        </h3>
+        <p class="text-xs text-slate-400">Registro histórico de aperturas, cierres y diferencias de arqueo en SQL Server</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filtroCajaPeriodo" onchange="CajaModule.onPeriodoChange()" class="px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-orange-500">
+          <option value="todos">Todas las Sesiones</option>
+          <option value="hoy">Hoy</option>
+          <option value="esta_semana">Esta Semana</option>
+          <option value="este_mes">Este Mes</option>
+          <option value="lapso">Lapso de Fechas...</option>
+        </select>
+        <div id="cajaLapsoContainer" class="hidden flex items-center gap-1.5">
+          <input type="date" id="cajaFechaDesde" onchange="CajaModule.filtrarHistorial()" class="px-2 py-1 bg-slate-950 border border-slate-700 rounded text-xs text-white font-mono">
+          <span class="text-xs text-slate-500">-</span>
+          <input type="date" id="cajaFechaHasta" onchange="CajaModule.filtrarHistorial()" class="px-2 py-1 bg-slate-950 border border-slate-700 rounded text-xs text-white font-mono">
+        </div>
+        <button onclick="CajaModule.loadCajaData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrows-rotate"></i> Actualizar
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-slate-900/90 text-slate-400 uppercase text-[11px] font-bold tracking-wider border-b border-slate-800">
+          <tr>
+            <th class="py-3 px-4">Sesión</th>
+            <th class="py-3 px-4">Responsable Apertura</th>
+            <th class="py-3 px-4">Fecha Apertura</th>
+            <th class="py-3 px-4 text-right">Monto Inicial</th>
+            <th class="py-3 px-4 text-right">Monto Esperado</th>
+            <th class="py-3 px-4 text-right">Monto Real Arqueo</th>
+            <th class="py-3 px-4 text-center">Diferencia</th>
+            <th class="py-3 px-4 text-center">Estado</th>
+            <th class="py-3 px-4">Observaciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaHistorialCajas" class="divide-y divide-slate-800/60 font-sans text-slate-200">
+          <tr>
+            <td colspan="9" class="text-center py-8 text-slate-500">Cargando sesiones...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
